@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Edukasi - Berpikir Komputasional & Sistem Komputer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+        
+        .bounce-in {
+            animation: bounceIn 0.6s ease-out;
+        }
+        
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            0% { transform: translateX(-100%); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+        
+        .glow {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+        }
+        
+        .code-block {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            border: 1px solid #475569;
+        }
+        
+        .drag-item {
+            cursor: grab;
+            transition: all 0.3s ease;
+        }
+        
+        .drag-item:hover {
+            transform: scale(1.05);
+        }
+        
+        .drop-zone {
+            border: 2px dashed #94a3b8;
+            transition: all 0.3s ease;
+        }
+        
+        .drop-zone.drag-over {
+            border-color: #3b82f6;
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 min-h-screen">
+    <div class="container mx-auto px-4 py-6">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl md:text-5xl font-bold text-white mb-4 bounce-in">
+                💻 Game Berpikir Komputasional
+            </h1>
+            <p class="text-lg text-white/90">Belajar konsep programming dan sistem komputer!</p>
+        </div>
+
+        <!-- Game Stats -->
+        <div class="flex justify-center gap-4 mb-6">
+            <div class="bg-white/20 backdrop-blur-sm rounded-xl px-4 py-2 text-center">
+                <div class="text-xl font-bold text-white" id="score">0</div>
+                <div class="text-xs text-white/80">Skor</div>
+            </div>
+            <div class="bg-white/20 backdrop-blur-sm rounded-xl px-4 py-2 text-center">
+                <div class="text-xl font-bold text-white" id="level">1</div>
+                <div class="text-xs text-white/80">Level</div>
+            </div>
+            <div class="bg-white/20 backdrop-blur-sm rounded-xl px-4 py-2 text-center">
+                <div class="text-xl font-bold text-white" id="lives">3</div>
+                <div class="text-xs text-white/80">Nyawa</div>
+            </div>
+        </div>
+
+        <!-- Game Mode Selection -->
+        <div id="modeSelection" class="max-w-4xl mx-auto mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button onclick="startGame('algorithm')" class="bg-gradient-to-r from-green-500 to-emerald-600 text-white p-6 rounded-2xl hover:from-green-600 hover:to-emerald-700 transition-all duration-300 transform hover:scale-105">
+                    <div class="text-4xl mb-3">🧩</div>
+                    <h3 class="text-xl font-bold mb-2">Algoritma</h3>
+                    <p class="text-sm opacity-90">Susun langkah-langkah logis</p>
+                </button>
+                <button onclick="startGame('decomposition')" class="bg-gradient-to-r from-blue-500 to-cyan-600 text-white p-6 rounded-2xl hover:from-blue-600 hover:to-cyan-700 transition-all duration-300 transform hover:scale-105">
+                    <div class="text-4xl mb-3">🔍</div>
+                    <h3 class="text-xl font-bold mb-2">Dekomposisi</h3>
+                    <p class="text-sm opacity-90">Pecah masalah kompleks</p>
+                </button>
+                <button onclick="startGame('systems')" class="bg-gradient-to-r from-purple-500 to-pink-600 text-white p-6 rounded-2xl hover:from-purple-600 hover:to-pink-700 transition-all duration-300 transform hover:scale-105">
+                    <div class="text-4xl mb-3">⚙️</div>
+                    <h3 class="text-xl font-bold mb-2">Sistem Komputer</h3>
+                    <p class="text-sm opacity-90">Pelajari komponen komputer</p>
+                </button>
+            </div>
+        </div>
+
+        <!-- Game Area -->
+        <div id="gameArea" class="max-w-6xl mx-auto hidden">
+            <!-- Algorithm Game -->
+            <div id="algorithmGame" class="hidden">
+                <div class="bg-white/10 backdrop-blur-sm rounded-3xl p-6 mb-6">
+                    <h2 class="text-2xl font-bold text-white mb-4 text-center">🧩 Susun Algoritma</h2>
+                    <div class="text-center text-white/90 mb-6" id="algorithmTask">
+                        Susun langkah-langkah untuk membuat sandwich!
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Steps Pool -->
+                        <div>
+                            <h3 class="text-lg font-semibold text-white mb-3">Langkah-langkah:</h3>
+                            <div id="stepsPool" class="space-y-2">
+                                <!-- Steps will be populated by JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <!-- Algorithm Builder -->
+                        <div>
+                            <h3 class="text-lg font-semibold text-white mb-3">Urutan yang benar:</h3>
+                            <div id="algorithmBuilder" class="space-y-2 min-h-64">
+                                <!-- Drop zones will be created by JavaScript -->
+                            </div>
+                            <button onclick="checkAlgorithm()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl mt-4 transition-all duration-200">
+                                Periksa Algoritma
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Decomposition Game -->
+            <div id="decompositionGame" class="hidden">
+                <div class="bg-white/10 backdrop-blur-sm rounded-3xl p-6 mb-6">
+                    <h2 class="text-2xl font-bold text-white mb-4 text-center">🔍 Dekomposisi Masalah</h2>
+                    <div class="text-center text-white/90 mb-6" id="decompositionTask">
+                        Pecah masalah "Membuat Website" menjadi bagian-bagian kecil!
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="text-lg font-semibold text-white mb-3">Komponen:</h3>
+                            <div id="componentsPool" class="grid grid-cols-2 gap-2">
+                                <!-- Components will be populated by JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h3 class="text-lg font-semibold text-white mb-3">Kategori:</h3>
+                            <div class="space-y-4">
+                                <div class="drop-zone bg-blue-500/20 border-2 border-dashed border-blue-400 rounded-xl p-4 min-h-24" data-category="design">
+                                    <div class="text-white font-semibold mb-2">🎨 Desain</div>
+                                    <div class="category-items space-y-1"></div>
+                                </div>
+                                <div class="drop-zone bg-green-500/20 border-2 border-dashed border-green-400 rounded-xl p-4 min-h-24" data-category="development">
+                                    <div class="text-white font-semibold mb-2">💻 Pengembangan</div>
+                                    <div class="category-items space-y-1"></div>
+                                </div>
+                                <div class="drop-zone bg-purple-500/20 border-2 border-dashed border-purple-400 rounded-xl p-4 min-h-24" data-category="testing">
+                                    <div class="text-white font-semibold mb-2">🧪 Testing</div>
+                                    <div class="category-items space-y-1"></div>
+                                </div>
+                            </div>
+                            <button onclick="checkDecomposition()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl mt-4 transition-all duration-200">
+                                Periksa Kategorisasi
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Systems Game -->
+            <div id="systemsGame" class="hidden">
+                <div class="bg-white/10 backdrop-blur-sm rounded-3xl p-6 mb-6">
+                    <h2 class="text-2xl font-bold text-white mb-4 text-center">⚙️ Sistem Komputer</h2>
+                    <div class="text-center text-white/90 mb-6" id="systemsTask">
+                        Cocokkan komponen komputer dengan fungsinya!
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="text-lg font-semibold text-white mb-3">Komponen:</h3>
+                            <div id="componentsSystem" class="space-y-2">
+                                <!-- Components will be populated by JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h3 class="text-lg font-semibold text-white mb-3">Fungsi:</h3>
+                            <div id="functionsSystem" class="space-y-2">
+                                <!-- Functions will be populated by JavaScript -->
+                            </div>
+                            <button onclick="checkSystems()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl mt-4 transition-all duration-200">
+                                Periksa Jawaban
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Back Button -->
+            <div class="text-center">
+                <button onclick="backToMenu()" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-xl font-bold transition-all duration-200">
+                    ← Kembali ke Menu
+                </button>
+            </div>
+        </div>
+
+        <!-- Feedback Area -->
+        <div class="text-center" id="feedback"></div>
+    </div>
+
+    <script>
+        let gameState = {
+            score: 0,
+            level: 1,
+            lives: 3,
+            currentMode: '',
+            currentTask: 0
+        };
+
+        const algorithmTasks = [
+            {
+                task: "Susun langkah-langkah untuk membuat sandwich!",
+                steps: [
+                    "Ambil 2 lembar roti",
+                    "Oleskan mentega pada roti",
+                    "Letakkan selada di atas roti",
+                    "Tambahkan daging dan keju",
+                    "Tutup dengan roti kedua",
+                    "Potong sandwich menjadi dua"
+                ],
+                correct: [0, 1, 2, 3, 4, 5]
+            },
+            {
+                task: "Susun algoritma untuk mencari buku di perpustakaan!",
+                steps: [
+                    "Cari di katalog komputer",
+                    "Catat nomor klasifikasi buku",
+                    "Pergi ke rak yang sesuai",
+                    "Cari buku berdasarkan nomor",
+                    "Ambil buku yang diinginkan",
+                    "Pinjam buku di meja sirkulasi"
+                ],
+                correct: [0, 1, 2, 3, 4, 5]
+            }
+        ];
+
+        const decompositionTasks = [
+            {
+                task: "Pecah masalah 'Membuat Website' menjadi bagian-bagian kecil!",
+                components: [
+                    {name: "Wireframe", category: "design"},
+                    {name: "Color Scheme", category: "design"},
+                    {name: "HTML Coding", category: "development"},
+                    {name: "CSS Styling", category: "development"},
+                    {name: "JavaScript", category: "development"},
+                    {name: "User Testing", category: "testing"},
+                    {name: "Bug Fixing", category: "testing"},
+                    {name: "Logo Design", category: "design"}
+                ]
+            }
+        ];
+
+        const systemsTasks = [
+            {
+                task: "Cocokkan komponen komputer dengan fungsinya!",
+                components: [
+                    {name: "CPU", function: "Memproses data dan instruksi"},
+                    {name: "RAM", function: "Menyimpan data sementara"},
+                    {name: "Hard Drive", function: "Menyimpan data permanen"},
+                    {name: "GPU", function: "Memproses grafik dan video"},
+                    {name: "Motherboard", function: "Menghubungkan semua komponen"},
+                    {name: "Power Supply", function: "Menyediakan listrik untuk komputer"}
+                ]
+            }
+        ];
+
+        function startGame(mode) {
+            gameState.currentMode = mode;
+            gameState.currentTask = 0;
+            
+            document.getElementById('modeSelection').classList.add('hidden');
+            document.getElementById('gameArea').classList.remove('hidden');
+            
+            // Hide all game modes
+            document.getElementById('algorithmGame').classList.add('hidden');
+            document.getElementById('decompositionGame').classList.add('hidden');
+            document.getElementById('systemsGame').classList.add('hidden');
+            
+            // Show selected game mode
+            document.getElementById(mode + 'Game').classList.remove('hidden');
+            
+            switch(mode) {
+                case 'algorithm':
+                    setupAlgorithmGame();
+                    break;
+                case 'decomposition':
+                    setupDecompositionGame();
+                    break;
+                case 'systems':
+                    setupSystemsGame();
+                    break;
+            }
+        }
+
+        function setupAlgorithmGame() {
+            const task = algorithmTasks[gameState.currentTask];
+            document.getElementById('algorithmTask').textContent = task.task;
+            
+            const stepsPool = document.getElementById('stepsPool');
+            const algorithmBuilder = document.getElementById('algorithmBuilder');
+            
+            stepsPool.innerHTML = '';
+            algorithmBuilder.innerHTML = '';
+            
+            // Shuffle steps
+            const shuffledSteps = [...task.steps].sort(() => Math.random() - 0.5);
+            
+            shuffledSteps.forEach((step, index) => {
+                const stepElement = document.createElement('div');
+                stepElement.className = 'drag-item bg-blue-500 text-white p-3 rounded-lg cursor-grab';
+                stepElement.draggable = true;
+                stepElement.textContent = step;
+                stepElement.dataset.originalIndex = task.steps.indexOf(step);
+                
+                stepElement.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', e.target.dataset.originalIndex);
+                });
+                
+                stepsPool.appendChild(stepElement);
+            });
+            
+            // Create drop zones
+            for(let i = 0; i < task.steps.length; i++) {
+                const dropZone = document.createElement('div');
+                dropZone.className = 'drop-zone bg-gray-500/20 border-2 border-dashed border-gray-400 rounded-lg p-3 min-h-16 flex items-center justify-center text-white/60';
+                dropZone.textContent = `Langkah ${i + 1}`;
+                dropZone.dataset.position = i;
+                
+                dropZone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    dropZone.classList.add('drag-over');
+                });
+                
+                dropZone.addEventListener('dragleave', () => {
+                    dropZone.classList.remove('drag-over');
+                });
+                
+                dropZone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    dropZone.classList.remove('drag-over');
+                    
+                    const originalIndex = e.dataTransfer.getData('text/plain');
+                    const stepText = task.steps[originalIndex];
+                    
+                    dropZone.textContent = stepText;
+                    dropZone.className = 'drop-zone bg-blue-500/30 border-2 border-blue-400 rounded-lg p-3 min-h-16 flex items-center justify-center text-white';
+                    dropZone.dataset.stepIndex = originalIndex;
+                    
+                    // Remove from pool
+                    const draggedElement = document.querySelector(`[data-original-index="${originalIndex}"]`);
+                    if(draggedElement) draggedElement.remove();
+                });
+                
+                algorithmBuilder.appendChild(dropZone);
+            }
+        }
+
+        function setupDecompositionGame() {
+            const task = decompositionTasks[gameState.currentTask];
+            document.getElementById('decompositionTask').textContent = task.task;
+            
+            const componentsPool = document.getElementById('componentsPool');
+            componentsPool.innerHTML = '';
+            
+            // Clear category items
+            document.querySelectorAll('.category-items').forEach(container => {
+                container.innerHTML = '';
+            });
+            
+            // Shuffle components
+            const shuffledComponents = [...task.components].sort(() => Math.random() - 0.5);
+            
+            shuffledComponents.forEach((component, index) => {
+                const componentElement = document.createElement('div');
+                componentElement.className = 'drag-item bg-yellow-500 text-white p-2 rounded-lg cursor-grab text-center text-sm';
+                componentElement.draggable = true;
+                componentElement.textContent = component.name;
+                componentElement.dataset.category = component.category;
+                
+                componentElement.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', JSON.stringify(component));
+                });
+                
+                componentsPool.appendChild(componentElement);
+            });
+            
+            // Setup drop zones
+            document.querySelectorAll('.drop-zone').forEach(zone => {
+                zone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    zone.classList.add('drag-over');
+                });
+                
+                zone.addEventListener('dragleave', () => {
+                    zone.classList.remove('drag-over');
+                });
+                
+                zone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('drag-over');
+                    
+                    const component = JSON.parse(e.dataTransfer.getData('text/plain'));
+                    const categoryItems = zone.querySelector('.category-items');
+                    
+                    const itemElement = document.createElement('div');
+                    itemElement.className = 'bg-white/20 text-white p-2 rounded text-sm';
+                    itemElement.textContent = component.name;
+                    itemElement.dataset.category = component.category;
+                    
+                    categoryItems.appendChild(itemElement);
+                    
+                    // Remove from pool
+                    const draggedElement = document.querySelector(`[data-category="${component.category}"][draggable="true"]`);
+                    if(draggedElement && draggedElement.textContent === component.name) {
+                        draggedElement.remove();
+                    }
+                });
+            });
+        }
+
+        function setupSystemsGame() {
+            const task = systemsTasks[gameState.currentTask];
+            document.getElementById('systemsTask').textContent = task.task;
+            
+            const componentsSystem = document.getElementById('componentsSystem');
+            const functionsSystem = document.getElementById('functionsSystem');
+            
+            componentsSystem.innerHTML = '';
+            functionsSystem.innerHTML = '';
+            
+            // Shuffle components and functions
+            const shuffledComponents = [...task.components].sort(() => Math.random() - 0.5);
+            const shuffledFunctions = [...task.components.map(c => c.function)].sort(() => Math.random() - 0.5);
+            
+            shuffledComponents.forEach(component => {
+                const componentElement = document.createElement('div');
+                componentElement.className = 'bg-orange-500 text-white p-3 rounded-lg text-center cursor-pointer hover:bg-orange-600 transition-all duration-200';
+                componentElement.textContent = component.name;
+                componentElement.dataset.component = component.name;
+                componentElement.dataset.function = component.function;
+                
+                componentElement.addEventListener('click', () => {
+                    // Remove previous selection
+                    document.querySelectorAll('.selected-component').forEach(el => {
+                        el.classList.remove('selected-component', 'glow');
+                    });
+                    
+                    componentElement.classList.add('selected-component', 'glow');
+                });
+                
+                componentsSystem.appendChild(componentElement);
+            });
+            
+            shuffledFunctions.forEach(func => {
+                const functionElement = document.createElement('div');
+                functionElement.className = 'bg-teal-500 text-white p-3 rounded-lg text-center cursor-pointer hover:bg-teal-600 transition-all duration-200';
+                functionElement.textContent = func;
+                functionElement.dataset.function = func;
+                
+                functionElement.addEventListener('click', () => {
+                    const selectedComponent = document.querySelector('.selected-component');
+                    if(selectedComponent) {
+                        if(selectedComponent.dataset.function === func) {
+                            // Correct match
+                            selectedComponent.classList.remove('selected-component', 'glow');
+                            selectedComponent.classList.add('bg-green-500');
+                            functionElement.classList.add('bg-green-500');
+                            
+                            selectedComponent.style.pointerEvents = 'none';
+                            functionElement.style.pointerEvents = 'none';
+                            
+                            gameState.score += 10;
+                            updateStats();
+                            
+                            showFeedback('✅ Benar! +10 poin', 'success');
+                        } else {
+                            // Wrong match
+                            selectedComponent.classList.remove('selected-component', 'glow');
+                            selectedComponent.classList.add('bg-red-500');
+                            functionElement.classList.add('bg-red-500');
+                            
+                            setTimeout(() => {
+                                selectedComponent.classList.remove('bg-red-500');
+                                functionElement.classList.remove('bg-red-500');
+                            }, 1000);
+                            
+                            gameState.lives--;
+                            updateStats();
+                            
+                            showFeedback('❌ Salah! Coba lagi', 'error');
+                        }
+                    }
+                });
+                
+                functionsSystem.appendChild(functionElement);
+            });
+        }
+
+        function checkAlgorithm() {
+            const task = algorithmTasks[gameState.currentTask];
+            const dropZones = document.querySelectorAll('#algorithmBuilder .drop-zone');
+            let correct = true;
+            let userOrder = [];
+            
+            dropZones.forEach((zone, index) => {
+                const stepIndex = parseInt(zone.dataset.stepIndex);
+                userOrder.push(stepIndex);
+                if(stepIndex !== task.correct[index]) {
+                    correct = false;
+                }
+            });
+            
+            if(correct && userOrder.length === task.correct.length) {
+                gameState.score += 20;
+                showFeedback('🎉 Algoritma benar! +20 poin', 'success');
+                
+                setTimeout(() => {
+                    if(gameState.currentTask < algorithmTasks.length - 1) {
+                        gameState.currentTask++;
+                        setupAlgorithmGame();
+                    } else {
+                        showFeedback('🏆 Semua algoritma selesai!', 'success');
+                    }
+                }, 2000);
+            } else {
+                gameState.lives--;
+                showFeedback('❌ Urutan belum benar. Coba lagi!', 'error');
+            }
+            
+            updateStats();
+        }
+
+        function checkDecomposition() {
+            const task = decompositionTasks[gameState.currentTask];
+            let correct = 0;
+            let total = 0;
+            
+            document.querySelectorAll('.drop-zone').forEach(zone => {
+                const category = zone.dataset.category;
+                const items = zone.querySelectorAll('.category-items > div');
+                
+                items.forEach(item => {
+                    total++;
+                    if(item.dataset.category === category) {
+                        correct++;
+                    }
+                });
+            });
+            
+            const accuracy = Math.round((correct / total) * 100);
+            
+            if(accuracy >= 80) {
+                gameState.score += 15;
+                showFeedback(`🎉 Bagus! Akurasi ${accuracy}% (+15 poin)`, 'success');
+            } else {
+                gameState.lives--;
+                showFeedback(`❌ Akurasi ${accuracy}%. Perlu lebih baik!`, 'error');
+            }
+            
+            updateStats();
+        }
+
+        function checkSystems() {
+            const correctMatches = document.querySelectorAll('.bg-green-500').length / 2;
+            const totalComponents = systemsTasks[gameState.currentTask].components.length;
+            
+            if(correctMatches === totalComponents) {
+                gameState.score += 25;
+                showFeedback('🏆 Semua komponen cocok! +25 poin', 'success');
+            } else {
+                showFeedback(`✅ ${correctMatches}/${totalComponents} benar`, 'info');
+            }
+            
+            updateStats();
+        }
+
+        function showFeedback(message, type) {
+            const feedbackDiv = document.getElementById('feedback');
+            const colors = {
+                success: 'bg-green-100 border-green-400 text-green-700',
+                error: 'bg-red-100 border-red-400 text-red-700',
+                info: 'bg-blue-100 border-blue-400 text-blue-700'
+            };
+            
+            feedbackDiv.innerHTML = `
+                <div class="${colors[type]} border px-6 py-4 rounded-xl bounce-in max-w-md mx-auto">
+                    ${message}
+                </div>
+            `;
+            
+            setTimeout(() => {
+                feedbackDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        function updateStats() {
+            document.getElementById('score').textContent = gameState.score;
+            document.getElementById('level').textContent = gameState.level;
+            document.getElementById('lives').textContent = gameState.lives;
+            
+            if(gameState.lives <= 0) {
+                showFeedback('💀 Game Over! Skor akhir: ' + gameState.score, 'error');
+                setTimeout(() => {
+                    backToMenu();
+                    gameState.lives = 3;
+                    gameState.score = 0;
+                    updateStats();
+                }, 3000);
+            }
+        }
+
+        function backToMenu() {
+            document.getElementById('modeSelection').classList.remove('hidden');
+            document.getElementById('gameArea').classList.add('hidden');
+            document.getElementById('feedback').innerHTML = '';
+        }
+
+        // Initialize game
+        updateStats();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'980734c343e13dd1',t:'MTc1ODA5NzQ1NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
